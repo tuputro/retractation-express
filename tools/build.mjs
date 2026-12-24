@@ -46,6 +46,7 @@ for (const p of pages) {
 <meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un bouton « Renoncer au contrat ici » et un colis qui fait demi-tour sur un tapis roulant">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>@view-transition{navigation:auto}</style>
 <link rel="preload" href="assets/fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${css.map(x => `<link rel="stylesheet" href="${x}">`).join('\n')}${json ? '\n' + json : ''}
 </head>
