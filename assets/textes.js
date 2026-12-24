@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const D = root.DATA || require('./data.js'), T = root.TEXTES = {};
-  const nb = s => String(s).replace(/\s(?=[:;!?»€%])/g, '\u00a0').replace(/«\s/g, '«\u00a0');
+  const nb = s => String(s).replace(/\s(?=[:;!?»€%])/g, '\u00a0').replace(/«\s/g, '«\u00a0').replace(/(\d) (?=\d{3}(\D|$))/g, '$1\u00a0').replace(/\b([LDR])\. (?=\d)/g, '$1.\u00a0');
   const liste = (a, et = 'et') => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + et + ' ' + a[a.length - 1];
   const maj = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const min = s => s ? s[0].toLowerCase() + s.slice(1) : '';

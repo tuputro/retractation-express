@@ -42,16 +42,18 @@
 
   /* ---------- séquence au défilement ---------- */
   const vues = $$('.v-vue'), etapes = $$('.v-etapes li'), scene = $('.v-scene');
-  { const d = DOSSIER.make(exemple, null), t = d.pages.map((p, i) => i), choix = [d.outline.find(e => e.s.startsWith('Formulaire')).page, d.outline.find(e => e.s.startsWith('Votre situation')).page, d.outline.find(e => e.s.startsWith('Conditions g')).page]; $('#v-docs').replaceChildren(h('div.feuilles', choix.map(i => h('div', { html: d.svg(i) })))); }
+  const poserPages = () => { const d = DOSSIER.make(exemple, null), choix = [d.outline.find(e => e.s.startsWith('Formulaire')).page, d.outline.find(e => e.s.startsWith('Votre situation')).page, d.outline.find(e => e.s.startsWith('Conditions g')).page]; $('#v-docs').replaceChildren(h('div.feuilles', choix.map(i => h('div', { html: d.svg(i) })))); };
+  { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { o.disconnect(); poserPages(); } }, { rootMargin: '900px' }); o.observe(scene); }
   let tic = 0; const suivre = () => { tic = 0; const m = innerWidth <= 860 ? innerHeight * .68 : innerHeight * .5; let n = 0; etapes.forEach((e, i) => { if (e.getBoundingClientRect().top < m) n = i; }); vues.forEach((v, i) => { v.classList.toggle('vu', i === n); v.classList.toggle('avant', i < n); }); const a = etapes[0].getBoundingClientRect(), b = etapes[etapes.length - 1].getBoundingClientRect(); scene.style.setProperty('--p', Math.max(0, Math.min(1, (m - a.top - a.height / 2) / (b.top + b.height / 2 - a.top - a.height / 2))).toFixed(4)); };
   addEventListener('scroll', () => { if (!tic) tic = requestAnimationFrame(suivre); }, { passive: true }); addEventListener('resize', suivre); suivre();
 
   /* ---------- contenu du colis selon la plateforme ---------- */
   const liste = $('#ct-liste'), choix = $('#ct-choix'), icone = '<svg viewBox="0 0 40 44" aria-hidden="true" fill="#fff" stroke="#2c0a33" stroke-width="2.6" stroke-linejoin="round"><path d="M5 3h20l10 10v28H5z"/><path fill="#d9cbf7" d="M25 3v10h10z"/></svg>';
+  let deja = false;
   function montrer(p) {
     $$('button', choix).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p)); const s = mk({ ...exemple, plateforme: p, envoi: DATA.plateforme(p).envoi }), f = CODE.fichiers(s), b = f.filter(x => x.nom.startsWith('bouton/')), nT = f.filter(x => x.nom.startsWith('textes/html')).length;
     const l = [...b.map(x => [x.nom.replace('bouton/', '').replace('retractation-en-ligne.php', 'retractation-en-ligne.zip'), x.role]), ['dossier-retractation.pdf', 'Tout le dossier à lire, imprimer et signer'], [`${nT} textes légaux`, 'En HTML à coller et en texte simple'], ['emails.txt', 'Six modèles d’e-mails, dont l’accusé de réception'], ['A-LIRE-EN-PREMIER.txt', `Installation sur ${DATA.plateforme(p).label}, étape par étape`]];
-    const ul = h('ul.ct-fichiers', l.map(([n, r]) => h('li', { html: icone }, h('b', n), h('span', r)))); liste.replaceChildren(ul); if (!calm && montrer.deja) [...ul.children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); montrer.deja = true;
+    const ul = h('ul.ct-fichiers', l.map(([n, r]) => h('li', { html: icone }, h('b', n), h('span', r)))); liste.replaceChildren(ul); if (!calm && deja) [...ul.children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); deja = true;
   }
   DATA.plateformes.forEach(p => choix.append(h('button', { type: 'button', 'data-p': p.v, onclick: () => montrer(p.v) }, p.v === 'tunnel' ? 'Systeme.io et autres' : p.v === 'maison' ? 'Site sur mesure' : p.label))); montrer('shopify');
 

@@ -39,7 +39,8 @@
   }
 
   function blocs(d, b, o = {}) {
-    for (const x of b) {
+    for (let i = 0; i < b.length; i++) { const x = b[i], suit = b[i + 1];
+      if (/^h/.test(x[0]) && suit && suit[0] === 'p' && !d.space(34 + Math.min(75, d.measure(suit[1], d.W, { size: 9.8, lh: 1.46 })))) d.addPage(); // un titre ne reste jamais seul en bas de page
       if (x[0] === 'h') d.h2(x[1]); else if (x[0] === 'h3') d.h3(x[1]);
       else if (x[0] === 'p') { const hh = d.measure(x[1], d.W, { size: 9.8, lh: 1.46 }); if (!d.space(hh) && (hh < 75 || !d.space(hh * .5))) d.addPage(); d.text(x[1], { size: 9.8, lh: 1.46, after: 6 }); }
       else if (x[0] === 'ul') d.list(x[1], { size: 9.8 }); else if (x[0] === 'ol') d.list(x[1], { size: 9.8, ordered: true });
@@ -54,7 +55,10 @@
     for (const t of paras) { const h = d.measure(t, w - pad * 2, o) + 3.2; if (d.y + h > d.bottom - 6) { ferme(); d.addPage(); debut = d.y; page = d.p; d.y += pad; } d.y += d.block(t, x + pad, d.y, w - pad * 2, o) + 3.2; }
     d.y += pad - 6; ferme(); d.y += 14;
   }
-  const partie = (d, titre, sous, o) => { d.addPage(o); const w = d.p.w, h = sous ? 104 : 84; d.rect(0, 0, w, h, { fill: C.lilas }); O.colis(d, w - 50 - 46, h - 60, 46); d.y = 36; const z = d.fit(titre, w - 190, 23, true, 15); d.str(titre, 50, sous ? 54 : 58, { size: z, bold: true }); if (sous) d.block(sous, 50, 66, w - 190, { size: 9.6, lh: 1.35 }); d.mark(titre, 1); d.outline[d.outline.length - 1].y = 20; d.y = h + 22; };
+  /* chapitre : pleine page par défaut ; « place » = hauteur nécessaire pour qu'il suive le précédent sur la même page */
+  const partie = (d, titre, sous, o = {}) => {
+    if (o.place && d.space(o.place)) { d.gap(14); const y = d.y, hh = sous ? 62 : 46; d.rect(0, y, d.p.w, hh, { fill: C.lilas }); d.str(titre, 50, y + 28, { size: d.fit(titre, d.W - 60, 18, true, 13), bold: true }); if (sous) d.str(sous, 50, y + 47, { size: 9.4 }); O.colis(d, d.p.w - 50 - 34, y + hh / 2 - 14, 34); d.mark(titre, 1); d.y = y + hh + 14; return; }
+    d.addPage(o); const w = d.p.w, h = sous ? 104 : 84; d.rect(0, 0, w, h, { fill: C.lilas }); O.colis(d, w - 50 - 46, h - 60, 46); d.y = 36; const z = d.fit(titre, w - 190, 23, true, 15); d.str(titre, 50, sous ? 54 : 58, { size: z, bold: true }); if (sous) d.block(sous, 50, 66, w - 190, { size: 9.6, lh: 1.35 }); d.mark(titre, 1); d.outline[d.outline.length - 1].y = 20; d.y = h + 22; };
 
   O.make = (s, filigrane) => {
     const c = T.ctx(s), conf = T.widget(c), l = conf.textes[conf.langue]; T.releve(c);
@@ -108,24 +112,24 @@
     placer();
 
     /* 3. installation */
-    partie(d, `Installer sur ${c.pf.v === 'maison' ? 'votre site' : c.pf.v === 'tunnel' ? 'votre plateforme' : c.pf.label}`, `Envoi choisi : ${c.envoi.label.toLowerCase().replace('php', 'PHP').replace('wordpress', 'WordPress').replace('shopify', 'Shopify').replace('e-mail', 'e-mail')}.`);
+    partie(d, `Installer sur ${c.pf.v === 'maison' ? 'votre site' : c.pf.v === 'tunnel' ? 'votre plateforme' : c.pf.label}`, `Envoi choisi : ${c.envoi.label.toLowerCase().replace('php', 'PHP').replace('wordpress', 'WordPress').replace('shopify', 'Shopify')}.`);
     X.guide(c).forEach((x, i) => { const hb = d.measure(x[1], d.W - 34, { size: 9.8, lh: 1.46 }) + 18; d.ensure(hb + 12); d.circle(61, d.y + 10, 11, { fill: C.lilas }); d.str(String(i + 1), 61, d.y + 14, { size: 11, bold: true, align: 'center' }); d.str(x[0], 84, d.y + 13, { size: 11, bold: true }); d.block(x[1], 84, d.y + 19, d.W - 34, { size: 9.8, lh: 1.46 }); d.y += hb + 12; });
     d.h2('Le test en dix points'); d.list(X.recette(c), { check: true, size: 9.8 });
 
     /* 4. textes */ partie(d, 'Conditions générales de vente', 'À publier sur une page dédiée, avec un lien en bas de toutes les pages.'); blocs(d, T.cgv(c));
     }
-    if (c.b2b) { partie(d, 'Conditions pour les clients professionnels', 'À publier à la suite, ou à envoyer sur demande.'); blocs(d, T.cgvPro(c)); }
+    if (c.b2b) { partie(d, 'Conditions pour les clients professionnels', 'À publier à la suite, ou à envoyer sur demande.', { place: 330 }); blocs(d, T.cgvPro(c)); }
     if (c.b2c) {
-      partie(d, 'Informations sur la rétractation', 'Modèle d’information prévu par le code de la consommation, complété pour vous.'); blocs(d, T.infos(c));
+      partie(d, 'Informations sur la rétractation', 'Modèle d’information prévu par le code de la consommation, complété pour vous.', { place: 330 }); blocs(d, T.infos(c));
       partie(d, 'Formulaire type de rétractation', 'À joindre aux conditions de vente et à l’e-mail de confirmation.'); O.formulaire(d, c);
     }
-    partie(d, 'Mentions légales', 'À publier sur une page dédiée, avec un lien en bas de toutes les pages.'); blocs(d, T.mentions(c));
-    partie(d, 'Politique de confidentialité', 'À publier sur une page distincte des conditions de vente.'); blocs(d, T.confidentialite(c));
-    d.gap(6); d.ensure(260); d.mark('Page cookies', 1); d.text('Page cookies', { size: 18, bold: true, lh: 1.2, after: 6 }); blocs(d, T.cookies(c));
+    partie(d, 'Mentions légales', 'À publier sur une page dédiée, avec un lien en bas de toutes les pages.', { place: 330 }); blocs(d, T.mentions(c));
+    partie(d, 'Politique de confidentialité', 'À publier sur une page distincte des conditions de vente.', { place: 330 }); blocs(d, T.confidentialite(c));
+    partie(d, 'Page cookies', 'À publier sur sa propre page, avec un lien « Gérer mes cookies » si vous avez un bandeau.', { place: 300 }); blocs(d, T.cookies(c));
     if (c.b2c) {
-    partie(d, 'Cases à cocher et mentions courtes', 'Les phrases à copier au bon endroit de la boutique.');
+    partie(d, 'Cases à cocher et mentions courtes', 'Les phrases à copier au bon endroit de la boutique.', { place: 260 });
     { const b = T.courts(c); for (let i = 0; i < b.length;) { const t = b[i++]; const ps = []; while (i < b.length && b[i][0] === 'p') ps.push(b[i++][1]); const hh = d.measure(ps[0], d.W - 28, { size: 10, lh: 1.45 }) + 20; d.ensure(hh + 34); d.h3(t[1]); d.rect(50, d.y, d.W, hh, { fill: C.pale, radius: 5 }); d.block(ps[0], 64, d.y + 10, d.W - 28, { size: 10, lh: 1.45 }); d.y += hh + 6; ps.slice(1).forEach(q => d.text(q, { size: 9, color: C.doux })); d.gap(8); } }
-    partie(d, 'Modèles d’e-mails', 'Les mots entre accolades sont à remplacer. Le code fourni remplit seul l’accusé.');
+    partie(d, 'Modèles d’e-mails', c.envoi.auto ? 'Les mots entre accolades sont à remplacer. L’accusé fourni se remplit tout seul.' : 'Les mots entre accolades sont à remplacer avant l’envoi.', { place: 250 });
     T.emails(c).forEach(m => { const corps = m.corps, hh = d.measure(corps, d.W - 28, { size: 9.3, lh: 1.42 }); d.ensure(Math.min(hh, 420) + 74); d.h2(m.titre); d.text('Quand : ' + min(m.quand) + '.', { size: 9, color: C.doux, after: 3 }); if (m.objet) d.text('Objet : ' + m.objet, { size: 9.5, bold: true, after: 5 }); d.rect(50, d.y, d.W, hh + 20, { stroke: C.trait, lw: 1, radius: 5 }); d.block(corps, 64, d.y + 10, d.W - 28, { size: 9.3, lh: 1.42 }); d.y += hh + 32; });
 
     /* 5. organisation */
@@ -138,7 +142,7 @@
       d.table({ cols: [{ w: .12, label: 'Reçue le (date, heure)' }, { w: .1, label: 'Commande' }, { w: .16, label: 'Client' }, { w: .18, label: 'Articles' }, { w: .11, label: 'Accusé envoyé' }, { w: .11, label: 'Colis reçu' }, { w: .11, label: 'Remboursé le' }, { w: .11, label: 'Montant' }], grid: true, size: 9, minH: 27, rows: [['24/12/2026 09:14', '1042', 'Marie Dupont', 'Toute la commande', '24/12/2026', '02/01/2027', '04/01/2027', '64,90 €'].map(t => ({ text: t, color: C.doux })), ...Array.from({ length: 10 }, () => Array(8).fill(''))] }); }
     partie(d, 'Liste de contrôle avant mise en ligne', 'Cochez chaque ligne après l’avoir vérifiée vous-même.');
     T.checklist(c).forEach(g => { d.ensure(70); d.h2(g.t); d.list(g.l, { check: true, size: 10, lh: 1.42 }); });
-    partie(d, 'Sources, limites et validation'); placer(true);
+    partie(d, 'Sources, limites et validation', '', { place: 420 }); placer(true);
     d.h2('Textes utilisés'); d.list([c.b2c && 'Code de la consommation, articles L. 221-5 (information), L. 221-18 à L. 221-28 (rétractation), D. 221-5 (fonctionnalité en ligne), R. 221-1 et R. 221-3 (modèles), L. 242-4, L. 242-10 et L. 242-13 (sanctions).', 'Ordonnance n° 2026-2 et décret n° 2026-3 du 5 janvier 2026 ; directive (UE) 2023/2673.', c.b2c && 'Code de la consommation, articles D. 211-2 et D. 211-3 (encadrés sur les garanties), L. 616-1 (médiateur).', 'Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (mentions légales) ; RGPD, article 13 ; lignes directrices de la CNIL sur les cookies.', c.b2b && 'Code de commerce, articles L. 441-1, L. 441-10 et D. 441-5.'].filter(Boolean).map(T.nb), { size: 9.6 });
     d.text('Textes vérifiés en décembre 2026. Les liens vers chaque source sont sur la page « Aide » du site Rétractation Express.', { size: 9.2, color: C.doux });
     d.h2('Ce que ce dossier ne fait pas'); d.text(T.nb('Rétractation Express est un service privé d’aide à la rédaction. Ce dossier n’est ni un conseil juridique personnalisé, ni une garantie de conformité. Il dépend de l’exactitude de vos réponses et de ce que vous faites vraiment. Faites relire vos textes par un avocat si vous vendez des produits réglementés (alcool, santé, alimentation spécialisée), si vous visez plusieurs pays, si vous êtes une place de marché, ou en cas de litige.'), { size: 9.8, lh: 1.48 });

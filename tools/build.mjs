@@ -58,7 +58,7 @@ ${pied()}
 ${js.map(x => `<script src="${x}"></script>`).join('\n')}
 </body>
 </html>
-`.replace(/(<(?:p|li|b|h1|h2|h3|summary|span|td|th|small|figcaption|div)[^>]*>|[^<>]) ([:;!?»€%])/g, '$1\u00a0$2').replace(/« /g, '«\u00a0');
+`.replace(/(<(?:p|li|b|h1|h2|h3|summary|span|td|th|small|figcaption|div)[^>]*>|[^<>]) ([:;!?»€%])/g, '$1\u00a0$2').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3} ?(?:\u00a0|€|euros|clients))/g, '$1\u00a0').replace(/([>\s(])([LDR])\. (?=\d{3})/g, '$1$2.\u00a0');
   fs.writeFileSync(racine + p.f, html);
 }
 console.log(pages.length + ' pages assemblées');
