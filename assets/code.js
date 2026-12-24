@@ -51,8 +51,9 @@ ${X.fragment(c, conf)}</main>
 `; };
 
   /* e-mail d'accusé : le même texte dans les trois versions */
-  const accuseTxt = c => T.emails(c).find(m => m.id === 'accuse').corps;
-  X.php = c => `<?php
+  const accuses = (c, conf) => { const o = {}, su = T.suite(c); for (const k in conf.textes) { const l = conf.textes[k], fr = T.emails(c).find(m => m.id === 'accuse'); o[k] = k === 'fr' ? [fr.objet, fr.corps] : [`${l.ok} ({reference})`, `{prenom} {nom},\n\n${l.ok}.\n\n${l.envoye} {date_heure}\n${l.ref}: {reference}\n${l.portee}: {portee}\n\n${l.phrase} {reference}\n\n${l.retour}\n${su[k]}\n\n${c.site}\n${c.email}`]; } return '[\n' + Object.entries(o).map(([k, v]) => `  ${phpS(k)} => [${phpS(v[0])}, ${phpS(v[1])}]`).join(',\n') + '\n]'; };
+  X.accuses = accuses;
+  X.php = (c, conf) => `<?php
 /* ${entete(c)}
    À déposer à côté de retractation.html. Reçoit la déclaration, la note dans un registre et envoie deux e-mails :
    un pour vous, un accusé de réception pour le client. Fonctionne avec PHP 7.4 ou plus récent. */
@@ -62,9 +63,8 @@ $DESTINATAIRE = ${phpS(T.net(c.s.email) || 'vous@votre-domaine.fr')};  // reçoi
 $EXPEDITEUR   = ${phpS(T.net(c.s.email) || 'vous@votre-domaine.fr')};  // une adresse de VOTRE nom de domaine, sinon l'accusé risque de finir en indésirable
 $DOSSIER      = __DIR__ . '/registre-retractations';
 
-$ACCUSE = <<<'TEXTE'
-${accuseTxt(c)}
-TEXTE;
+/* Accusé de réception, dans la langue choisie par le client : objet, puis texte */
+$ACCUSES = ${accuses(c, conf)};
 
 date_default_timezone_set('Europe/Paris');
 header('Content-Type: application/json; charset=utf-8');
@@ -103,9 +103,10 @@ if ($f && flock($f, LOCK_EX)) {
   $ecrit = fputcsv($f, $cellules, ';', '"', '\\\\') !== false; flock($f, LOCK_UN); fclose($f);
 }
 
-$texte = strtr($ACCUSE, ['{prenom}' => $d['prenom'], '{nom}' => $d['nom'], '{reference}' => $d['reference'], '{portee}' => $d['portee'] ?: 'Toute la commande', '{date_heure}' => $dateHeure . ' (heure de Paris), numéro ' . $numero]);
+$modele = $ACCUSES[$d['langue']] ?? reset($ACCUSES);
+$mots = ['{prenom}' => $d['prenom'], '{nom}' => $d['nom'], '{reference}' => $d['reference'], '{portee}' => $d['portee'] ?: 'Toute la commande', '{date_heure}' => (in_array($d['langue'], ['', 'fr'], true) ? $dateHeure . ' (heure de Paris), numéro ' : $maintenant->format('Y-m-d H:i:s') . ' (Europe/Paris), ') . $numero];
 $pourVous = courrier($DESTINATAIRE, ($piege ? '[À vérifier] ' : '') . 'Rétractation reçue, commande ' . $d['reference'], "Une rétractation vient d'être confirmée sur votre site.\\n\\nNuméro : $numero\\nDate et heure : $dateHeure\\nClient : {$d['prenom']} {$d['nom']}\\nE-mail : {$d['email']}\\nCommande : {$d['reference']}\\nPortée : {$d['portee']}\\n\\nRemboursement au plus tard 14 jours après cette date.", $EXPEDITEUR, $MARQUE, $d['email']);
-$pourLui = courrier($d['email'], 'Accusé de réception de votre rétractation (commande ' . $d['reference'] . ')', $texte, $EXPEDITEUR, $MARQUE, $DESTINATAIRE);
+$pourLui = courrier($d['email'], strtr($modele[0], $mots), strtr($modele[1], $mots), $EXPEDITEUR, $MARQUE, $DESTINATAIRE);
 if (!$ecrit && !$pourVous) reponse(500, ['ok' => false, 'message' => 'Enregistrement impossible.']);
 reponse(200, ['ok' => true, 'numero' => $numero, 'date' => $maintenant->format(DATE_ATOM), 'accuse' => (bool) $pourLui]);
 `;
@@ -149,7 +150,7 @@ add_action('woocommerce_email_after_order_table', function ($commande, $admin, $
 
 /* Le parcours : à placer avec le code court [retractation] */
 add_shortcode('retractation', function () {
-  $reglages = json_decode(rtx_reglages(), true); $reglages['envoi']['url'] = rest_url('retractation/v1/envoi');
+  $reglages = json_decode(rtx_reglages(), true); $reglages['envoi']['url'] = rest_url('retractation/v1/envoi'); $reglages['email'] = rtx_destinataire();
   return '<div id="retractation"></div><noscript><p>Votre navigateur bloque le JavaScript. Écrivez-nous à ' . esc_html(rtx_destinataire()) . '.</p></noscript><style>' . rtx_style() . '</style><script>(function(){var monter=' . rtx_script() . ';monter(document.getElementById("retractation"),' . wp_json_encode($reglages, JSON_HEX_TAG | JSON_HEX_AMP) . ');})();</script>';
 });
 function rtx_destinataire() { return RTX_DESTINATAIRE !== '' ? RTX_DESTINATAIRE : get_option('admin_email'); }
@@ -158,7 +159,7 @@ function rtx_destinataire() { return RTX_DESTINATAIRE !== '' ? RTX_DESTINATAIRE 
 add_action('rest_api_init', function () { register_rest_route('retractation/v1', '/envoi', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => 'rtx_recevoir']); });
 function rtx_recevoir($requete) {
   $r = $requete->get_json_params(); if (!is_array($r)) $r = $requete->get_params(); $d = [];
-  foreach (['prenom' => 80, 'nom' => 80, 'reference' => 80, 'email' => 160, 'portee' => 600] as $cle => $max) { $v = isset($r[$cle]) && is_string($r[$cle]) ? $r[$cle] : ''; $v = $cle === 'portee' ? sanitize_textarea_field($v) : sanitize_text_field($v); $d[$cle] = function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max); }
+  foreach (['prenom' => 80, 'nom' => 80, 'reference' => 80, 'email' => 160, 'portee' => 600, 'langue' => 2] as $cle => $max) { $v = isset($r[$cle]) && is_string($r[$cle]) ? $r[$cle] : ''; $v = $cle === 'portee' ? sanitize_textarea_field($v) : sanitize_text_field($v); $d[$cle] = function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max); }
   if ($d['prenom'] === '' || $d['nom'] === '' || $d['reference'] === '' || !is_email($d['email'])) return new WP_REST_Response(['ok' => false, 'message' => 'Il manque une information.'], 422);
   $cle = 'rtx_' . md5(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''); $n = (int) get_transient($cle);
   if ($n >= 10) return new WP_REST_Response(['ok' => false, 'message' => 'Trop de demandes depuis cette connexion.'], 429); set_transient($cle, $n + 1, HOUR_IN_SECONDS);
@@ -171,15 +172,15 @@ function rtx_recevoir($requete) {
   }
   $id = wp_insert_post(['post_type' => 'rtx_demande', 'post_status' => 'private', 'post_title' => wp_slash($numero . ' : ' . $d['prenom'] . ' ' . $d['nom'] . ', commande ' . $d['reference']), 'post_content' => wp_slash($detail)]);
   $vous = wp_mail(rtx_destinataire(), 'Rétractation reçue, commande ' . $d['reference'], "Une rétractation vient d'être confirmée sur votre site.\\n\\n" . $detail . $note . "\\n\\nRemboursement au plus tard 14 jours après cette date.", ['Reply-To: ' . $d['email']]);
-  $lui = wp_mail($d['email'], 'Accusé de réception de votre rétractation (commande ' . $d['reference'] . ')', strtr(rtx_accuse(), ['{prenom}' => $d['prenom'], '{nom}' => $d['nom'], '{reference}' => $d['reference'], '{portee}' => $d['portee'] !== '' ? $d['portee'] : 'Toute la commande', '{date_heure}' => $dateHeure . ' (heure de Paris), numéro ' . $numero]), ['Reply-To: ' . rtx_destinataire()]);
+  $tous = rtx_accuses(); $modele = isset($tous[$d['langue']]) ? $tous[$d['langue']] : reset($tous);
+  $mots = ['{prenom}' => $d['prenom'], '{nom}' => $d['nom'], '{reference}' => $d['reference'], '{portee}' => $d['portee'] !== '' ? $d['portee'] : 'Toute la commande', '{date_heure}' => (in_array($d['langue'], ['', 'fr'], true) ? $dateHeure . ' (heure de Paris), numéro ' : $t->format('Y-m-d H:i:s') . ' (Europe/Paris), ') . $numero];
+  $lui = wp_mail($d['email'], strtr($modele[0], $mots), strtr($modele[1], $mots), ['Reply-To: ' . rtx_destinataire()]);
   if (!$id && !$vous) return new WP_REST_Response(['ok' => false, 'message' => 'Enregistrement impossible.'], 500);
   return new WP_REST_Response(['ok' => true, 'numero' => $numero, 'date' => $t->format(DATE_ATOM), 'accuse' => (bool) $lui], 200);
 }
 
-function rtx_accuse() { return <<<'TEXTE'
-${accuseTxt(c)}
-TEXTE;
-}
+/* Accusé de réception, dans la langue choisie par le client : objet, puis texte */
+function rtx_accuses() { return ${accuses(c, conf)}; }
 function rtx_reglages() { return <<<'JSON'
 ${js(cf)}
 JSON;
@@ -261,16 +262,16 @@ monter(document.getElementById('retractation'), REGLAGES);
 
   /* ---------- liste des fichiers livrés ---------- */
   X.fichiers = s => {
-    const c = T.ctx(s), conf = T.widget(c), f = [], add = (nom, contenu, role) => f.push({ nom, contenu, role }), e = c.envoi.v;
+    const c = T.ctx(s), conf = T.widget(c); T.releve(c); const f = [], add = (nom, contenu, role) => f.push({ nom, contenu, role }), e = c.b2c ? c.envoi.v : '';
     if (e === 'wp') add('bouton/retractation-en-ligne.php', X.wp(c, conf), 'Extension WordPress');
     if (e === 'shopify') { add('bouton/sections/retractation.liquid', X.liquid(c, conf), 'Section du thème Shopify'); add('bouton/templates/page.retractation.json', '{\n  "sections": { "main": { "type": "retractation", "settings": {} } },\n  "order": ["main"]\n}\n', 'Modèle de page Shopify'); }
-    if (e === 'php') { add('bouton/retractation/index.html', X.page(c, conf), 'Page de rétractation complète'); add('bouton/retractation/retractation-envoi.php', X.php(c), 'Réception et accusé automatique'); }
+    if (e === 'php') { add('bouton/retractation/index.html', X.page(c, conf), 'Page de rétractation complète'); add('bouton/retractation/retractation-envoi.php', X.php(c, conf), 'Réception et accusé automatique'); }
     if (e === 'service' || e === 'mail') { add('bouton/a-coller.html', X.fragment(c, conf), 'Code à coller dans une page'); add('bouton/retractation/index.html', X.page(c, conf), 'La même chose en page complète'); }
-    add('bouton/lien.html', X.lien(c), 'Lien « Renoncer au contrat ici »');
-    const docs = [c.b2c && ['conditions-generales-de-vente', T.cgv(c), 'Conditions générales de vente'], c.b2b && ['conditions-clients-professionnels', T.cgvPro(c), 'Conditions pour les professionnels'], c.b2c && ['informations-retractation', T.infos(c), 'Informations sur la rétractation'], c.b2c && ['formulaire-de-retractation', T.formulaire(c), 'Formulaire type'], ['mentions-legales', T.mentions(c), 'Mentions légales'], ['politique-de-confidentialite', T.confidentialite(c), 'Confidentialité'], ['cookies', T.cookies(c), 'Cookies'], ['cases-et-mentions', T.courts(c), 'Cases à cocher et mentions courtes']].filter(Boolean);
+    if (c.b2c) add('bouton/lien.html', X.lien(c), 'Lien « Renoncer au contrat ici »');
+    const docs = [c.b2c && ['conditions-generales-de-vente', T.cgv(c), 'Conditions générales de vente'], c.b2b && ['conditions-clients-professionnels', T.cgvPro(c), 'Conditions pour les professionnels'], c.b2c && ['informations-retractation', T.infos(c), 'Informations sur la rétractation'], c.b2c && ['formulaire-de-retractation', T.formulaire(c), 'Formulaire type'], ['mentions-legales', T.mentions(c), 'Mentions légales'], ['politique-de-confidentialite', T.confidentialite(c), 'Confidentialité'], ['cookies', T.cookies(c), 'Cookies'], c.b2c && ['cases-et-mentions', T.courts(c), 'Cases à cocher et mentions courtes']].filter(Boolean);
     docs.forEach(([n, b, r]) => { add(`textes/html/${n}.html`, `<h1>${T.esc(r)}</h1>\n` + T.html(b), r + ', à coller dans votre site'); add(`textes/texte/${n}.txt`, r.toUpperCase() + '\n\n' + T.txt(b), r + ', en texte simple'); });
-    add('textes/emails.txt', T.emails(c).map(m => `=== ${m.titre} ===\nQuand : ${m.quand}\n${m.objet ? 'Objet : ' + m.objet + '\n' : ''}\n${m.corps}`).join('\n\n\n') + '\n', 'Modèles d’e-mails');
-    add('A-LIRE-EN-PREMIER.txt', `RÉTRACTATION EXPRESS : ${c.site}\nFabriqué le ${c.dateTxt}\n\nINSTALLER LE BOUTON (${c.pf.label})\n\n${X.guide(c).map((x, i) => `${i + 1}. ${x[0]}\n${x[1]}`).join('\n\n')}\n\nTESTER AVANT D’OUVRIR\n\n${X.recette(c).map(x => '[ ] ' + x).join('\n')}\n\nLES TEXTES\n\nLe dossier « textes » contient chaque page en HTML (à coller dans l’éditeur de votre site, en mode code) et en texte simple. Relisez-les : vous restez responsable de ce que vous publiez.${c.manque.size ? `\n\nIL MANQUE ENCORE\n\n${[...c.manque.keys()].map(x => '- ' + x).join('\n')}` : ''}\n`, 'Mode d’emploi');
+    if (c.b2c) add('textes/emails.txt', T.emails(c).map(m => `=== ${m.titre} ===\nQuand : ${m.quand}\n${m.objet ? 'Objet : ' + m.objet + '\n' : ''}\n${m.corps}`).join('\n\n\n') + '\n', 'Modèles d’e-mails');
+    add('A-LIRE-EN-PREMIER.txt', `RÉTRACTATION EXPRESS : ${c.site}\nFabriqué le ${c.dateTxt}${c.b2c ? `\n\nINSTALLER LE BOUTON (${c.pfNom})\n\n${X.guide(c).map((x, i) => `${i + 1}. ${x[0]}\n${x[1]}`).join('\n\n')}\n\nTESTER AVANT D’OUVRIR\n\n${X.recette(c).map(x => '[ ] ' + x).join('\n')}` : ''}\n\nLES TEXTES\n\nLe dossier « textes » contient chaque page en HTML (à coller dans l’éditeur de votre site, en mode code) et en texte simple. Relisez-les : vous restez responsable de ce que vous publiez.${c.manque.size ? `\n\nIL MANQUE ENCORE\n\n${[...c.manque.keys()].map(x => '- ' + x).join('\n')}` : ''}\n`, 'Mode d’emploi');
     return f.sort((a, b) => a.nom.localeCompare(b.nom));
   };
 

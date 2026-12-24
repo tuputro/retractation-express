@@ -28,9 +28,10 @@
     c.fraisVendeur = (s.ret || {}).frais === 'vendeur'; c.L = s.liv || {}; c.R = s.ret || {}; c.M = s.med || {}; c.H = s.hebergeur || {}; c.outils = (s.outils || []).map(D.outil).filter(Boolean);
     c.zones = (s.zones || []).length ? s.zones : ['fr']; c.exceptions = c.P.filter(p => p.cgv); c.activite = net(s.activite).replace(/\.$/, '');
     c.retourAdresse = c.R.memeAdresse === false ? v(c.R.adresse, 'l’adresse de retour') : c.adresse;
+    c.pfNom = net(s.plateformeNom) || { tunnel: 'Plateforme de vente', maison: 'Site sur mesure' }[c.pf.v] || c.pf.label;
     c.v = v; c.envoi = D.envois[s.envoi] || D.envoisPour(s.plateforme)[0]; c.jour = s.maj || new Date().toISOString().slice(0, 10);
     c.dateTxt = new Date(c.jour + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    c.identite = c.ei ? `${c.nom}, ${c.formeTxt}, SIRET ${c.siret}` : s.forme === 'asso' ? `${c.nom}, ${c.formeTxt}, SIRET ${c.siret}` : `${c.nom}, ${c.formeTxt}${c.capital ? ` au capital de ${(+c.capital.replace(/\s/g, '').replace(',', '.') || 0).toLocaleString('fr-FR').replace(/\u202f/g, ' ')} €` : ''}, SIRET ${c.siret}${c.rcs ? `, immatriculée au RCS de ${c.rcs}` : ''}`;
+    c.identite = c.ei ? `${c.nom}, ${c.formeTxt}, SIRET ${c.siret}` : s.forme === 'asso' ? `${c.nom}, ${c.formeTxt}, SIRET ${c.siret}` : `${c.nom}, ${c.formeTxt}${c.capital ? ` au capital de ${(+c.capital.replace(/\s/g, '').replace(',', '.') || 0).toLocaleString('fr-FR').replace(/\s/g, '\u00a0')} €` : ''}, SIRET ${c.siret}${c.rcs ? `, immatriculée au RCS de ${c.rcs}` : ''}`;
     return c;
   };
 
@@ -99,17 +100,21 @@
     c.nRetractation = nr; return fini(b);
   };
 
-  T.cgvPro = c => fini([
-    ['p', `Ces conditions s’appliquent aux commandes passées sur ${c.urlTxt} par un professionnel, pour les besoins de son activité. Version en vigueur au ${c.dateTxt}.`],
-    ['h', '1. Vendeur'], ['p', `${c.identite}, ${c.adresse}. Contact : ${c.email}, ${c.tel}.`],
-    ['h', '2. Commande et prix'], ['p', `La commande est ferme dès sa validation en ligne. Les prix sont ${c.s.franchiseTva ? 'indiqués sans TVA, le vendeur bénéficiant de la franchise en base' : 'indiqués hors taxes ou toutes taxes comprises, comme précisé sur la fiche ; la TVA applicable est ajoutée sur la facture'}. Le barème, les remises et les conditions particulières sont communiqués sur demande.`],
-    ['h', '3. Paiement'], ['p', 'Le paiement se fait à la commande. Si un délai est accordé par écrit, la facture est payable à trente jours à compter de la réception des biens ou de l’exécution de la prestation, sauf accord différent dans la limite de soixante jours à compter de la date de facture.'],
-    ['p', 'Tout retard entraîne, sans rappel préalable, des pénalités au taux de trois fois l’intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L. 441-10 et D. 441-5 du code de commerce). Aucun escompte n’est accordé pour paiement anticipé.'],
-    ['h', '4. Livraison'], ['p', 'Les délais sont donnés à titre indicatif. L’acheteur vérifie les biens à la réception et signale par écrit toute réserve au transporteur dans les trois jours, conformément au code de commerce.'],
-    ['h', '5. Absence de droit de rétractation'], ['p', 'Le droit de rétractation est réservé aux consommateurs. Il ne s’applique pas aux commandes passées en ligne par un professionnel pour son activité. Un retour reste possible avec notre accord écrit.'],
-    ['h', '6. Réserve de propriété'], ['p', 'Les biens restent notre propriété jusqu’au paiement complet du prix.'],
-    ['h', '7. Responsabilité'], ['p', 'Notre responsabilité est limitée aux dommages directs et au montant de la commande concernée, sauf faute lourde, dommage corporel ou disposition contraire de la loi.'],
-    ['h', '8. Litiges'], ['p', 'Le droit français s’applique. Les parties cherchent d’abord un accord amiable. À défaut, le litige est porté devant le tribunal compétent du lieu du siège du vendeur.']]);
+  T.cgvPro = c => {
+    let n = 0; const b = [], art = (t, ...x) => { b.push(['h', `${++n}. ${t}`]); x.filter(Boolean).forEach(y => b.push(['p', y])); };
+    b.push(['p', `Ces conditions s’appliquent aux commandes passées sur ${c.urlTxt} par un professionnel, pour les besoins de son activité. Version en vigueur au ${c.dateTxt}.`]);
+    art('Vendeur', `${c.identite}, ${c.adresse}. Contact : ${c.email}, ${c.tel}.`);
+    art('Commande et prix', `La commande est ferme dès sa validation en ligne. ${c.s.franchiseTva ? 'Le vendeur bénéficie de la franchise en base de TVA : les prix sont indiqués sans TVA.' : 'La fiche précise si le prix est hors taxes ou toutes taxes comprises. La facture détaille la TVA applicable.'} Le barème, les remises et les conditions particulières sont communiqués sur demande.`);
+    art('Paiement', 'Le paiement se fait à la commande. Si un délai est accordé par écrit, la facture est payable à trente jours à compter de la réception des biens ou de l’exécution de la prestation, sauf accord différent dans la limite de soixante jours à compter de la date de facture.', 'Tout retard entraîne, sans rappel préalable, des pénalités au taux de trois fois l’intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L. 441-10 et D. 441-5 du code de commerce). Aucun escompte n’est accordé pour paiement anticipé.');
+    if (c.biens) art('Livraison', 'Les délais sont donnés à titre indicatif. L’acheteur vérifie les biens à la réception et signale par écrit toute réserve au transporteur dans les trois jours, conformément au code de commerce.');
+    if (c.num || c.serv || c.date) art('Exécution', 'La prestation ou l’accès commence à la date indiquée sur la fiche ou convenue par écrit. Le client fournit à temps les informations nécessaires. Les contenus sont concédés pour l’usage interne du client : ils ne peuvent pas être revendus ni diffusés.');
+    art('Absence de droit de rétractation', 'Le droit de rétractation est réservé aux consommateurs. Il ne s’applique pas aux commandes passées en ligne par un professionnel pour son activité.' + (c.biens ? ' Un retour reste possible avec notre accord écrit.' : ''));
+    if (c.biens) art('Réserve de propriété', 'Les biens restent notre propriété jusqu’au paiement complet du prix.');
+    art('Responsabilité', 'Notre responsabilité est limitée aux dommages directs et au montant de la commande concernée, sauf faute lourde, dommage corporel ou disposition contraire de la loi.');
+    art('Données personnelles', 'Les données des contacts professionnels sont traitées selon notre politique de confidentialité, accessible en bas de chaque page.');
+    art('Litiges', 'Le droit français s’applique. Les parties cherchent d’abord un accord amiable. À défaut, le litige est porté devant le tribunal compétent du lieu du siège du vendeur.');
+    return fini(b);
+  };
 
   /* ---------- encadrés réglementaires et formulaire type (textes du code) ---------- */
   T.D211_2 = [
@@ -170,7 +175,7 @@
   T.confidentialite = c => {
     const s = c.s, has = k => (s.outils || []).includes(k), lignes = [
       ['Traiter vos commandes, les livrer, les facturer', 'Nom, adresses, e-mail, téléphone, contenu de la commande', 'Exécution du contrat', 'Durée de la relation, puis archives pendant 5 ans pour la preuve. Factures : 10 ans'],
-      ['Traiter vos rétractations et vos retours', 'Nom, prénom, e-mail, numéro de commande, date et heure de la déclaration', 'Obligation légale', '5 ans après la demande, à titre de preuve'],
+      c.b2c && ['Traiter vos rétractations et vos retours', 'Nom, prénom, e-mail, numéro de commande, date et heure de la déclaration', 'Obligation légale', '5 ans après la demande, à titre de preuve'],
       ['Répondre à vos messages et réclamations', 'Coordonnées et contenu des échanges', 'Exécution du contrat ou intérêt légitime (vous répondre)', '3 ans après le dernier échange'],
       has('compte') && ['Gérer votre compte client', 'Identifiant, mot de passe chiffré, historique', 'Exécution du contrat', 'Tant que le compte est actif, puis suppression après 2 ans sans connexion'],
       has('news') && ['Vous envoyer notre newsletter', 'E-mail, ouvertures et clics si vous l’acceptez', 'Votre accord, ou notre intérêt légitime pour des produits proches de ceux déjà achetés', 'Jusqu’à votre désinscription, au plus tard 3 ans après le dernier contact'],
@@ -178,7 +183,7 @@
       has('avis') && ['Recueillir votre avis après l’achat', 'E-mail, prénom, commande concernée', 'Intérêt légitime (améliorer nos offres)', 'Durée de publication de l’avis'],
       c.outils.some(o => o.cat === 'stats') && ['Mesurer la fréquentation du site', 'Pages vues, appareil, provenance', c.outils.some(o => o.cat === 'stats' && o.consent) ? 'Votre accord' : 'Intérêt légitime, avec une mesure anonyme', '25 mois au plus'],
       c.outils.some(o => o.cat === 'pub') && ['Mesurer et cibler nos publicités', 'Navigation, achats, identifiants publicitaires', 'Votre accord', '13 mois au plus']].filter(Boolean);
-    const tiers = [c.biens && 'les transporteurs qui livrent vos colis', 'le prestataire de paiement et notre banque', `notre hébergeur (${net(c.H.nom) || c.pf.label}) et les outils qui font fonctionner la boutique`, has('news') && `notre service d’envoi d’e-mails${net(s.newsNom) ? ` (${net(s.newsNom)})` : ''}`, ...[...new Set(c.outils.filter(o => ['pub', 'stats'].includes(o.cat) && o.consent).map(o => o.qui))].map(q => `${q}, si vous l’acceptez`), 'notre comptable et, si la loi l’exige, l’administration'].filter(Boolean);
+    const tiers = [c.biens && 'les transporteurs qui livrent vos colis', 'le prestataire de paiement et notre banque', `notre hébergeur${net(c.H.nom) || !['tunnel', 'maison'].includes(c.pf.v) ? ` (${net(c.H.nom) || c.pf.label})` : ''} et les outils qui font fonctionner la boutique`, has('news') && `notre service d’envoi d’e-mails${net(s.newsNom) ? ` (${net(s.newsNom)})` : ''}`, ...[...new Set(c.outils.filter(o => ['pub', 'stats'].includes(o.cat) && o.consent).map(o => o.qui))].map(q => `${q}, si vous l’acceptez`), 'notre comptable et, si la loi l’exige, l’administration'].filter(Boolean);
     const us = c.outils.some(o => /Google|Meta|TikTok|Pinterest/.test(o.qui)) || ['shopify', 'wix'].includes(s.plateforme);
     return fini([
       ['p', `Cette page explique ce que ${c.site} fait de vos données. Version du ${c.dateTxt}.`],
@@ -205,7 +210,7 @@
   /* ---------- textes courts : cases à cocher, mentions près du bouton, e-mails ---------- */
   T.courts = c => fini([
     c.b2c && ['h', 'À afficher avant le paiement (panier ou page de commande)'],
-    c.b2c && ['p', `Vous avez ${c.jours} jours pour changer d’avis${c.biens ? ' après la réception' : ' après la commande'}. Le lien « Renoncer au contrat ici » est en bas de toutes les pages et dans votre e-mail de confirmation.${c.biens ? c.fraisVendeur ? ' Le retour est gratuit.' : ` Les frais de retour sont à votre charge${net(c.R.cout) ? ` (environ ${net(c.R.cout)})` : ''}.` : ''}${c.exceptions.length ? ' Certains articles ne sont pas repris : c’est indiqué sur leur fiche.' : ''}`],
+    c.b2c && ['p', `Vous avez ${c.jours} jours pour changer d’avis${c.biens ? ' après la réception' : ' après la commande'}. Le lien « Renoncer au contrat ici » est en bas de toutes les pages et dans votre e-mail de confirmation.${c.biens ? c.fraisVendeur ? ' Le retour est gratuit.' : ` Les frais de retour sont à votre charge${net(c.R.cout) ? ` (environ ${net(c.R.cout)})` : ''}.` : ''}${c.exceptions.some(x => !['numerique', 'service'].includes(x.v)) ? ' Certains articles ne sont pas repris : c’est indiqué sur leur fiche.' : ''}${c.num || c.serv ? ' Si vous demandez un accès ou un démarrage immédiat, une case vous explique ce que cela change.' : ''}`],
     ['h', 'Texte du bouton qui valide la commande'], ['p', 'Commande avec obligation de paiement'], ['p', '« Payer ma commande » convient aussi. « Valider » ou « Continuer » ne suffisent pas : le client doit comprendre qu’il s’engage à payer.'],
     c.num && ['h', 'Case à cocher pour un contenu numérique (jamais pré-cochée)'], c.num && ['p', 'Je demande l’accès immédiat au contenu et je reconnais que je perds mon droit de rétractation dès que l’accès commence.'],
     c.num && ['h', 'Phrase de confirmation à mettre dans l’e-mail qui suit'], c.num && ['p', 'Vous avez demandé l’accès immédiat à votre contenu numérique et reconnu que vous perdiez ainsi votre droit de rétractation. Cet e-mail confirme votre accord.'],
@@ -238,11 +243,14 @@
 
   /* ---------- check-list avant mise en ligne ---------- */
   T.checklist = c => [
-    { t: 'Le bouton de rétractation', l: [`Le lien « Renoncer au contrat ici » est visible en bas de chaque page, sur téléphone aussi.`, 'Il s’ouvre sans se connecter et sans créer de compte.', `La page ${c.page} s’ouvre et reste en ligne en permanence.`, 'J’ai fait un essai complet avec ma propre adresse e-mail.', c.envoi.auto ? 'L’accusé de réception est arrivé, avec le contenu, la date et l’heure.' : 'Je sais qui envoie l’accusé de réception, et il part le jour même.', 'Le lien est aussi dans l’e-mail de confirmation de commande.'] },
+    c.b2c && { t: 'Le bouton de rétractation', l: [`Le lien « Renoncer au contrat ici » est visible en bas de chaque page, sur téléphone aussi.`, 'Il s’ouvre sans se connecter et sans créer de compte.', `La page ${c.page} s’ouvre et reste en ligne en permanence.`, 'J’ai fait un essai complet avec ma propre adresse e-mail.', c.envoi.auto ? 'L’accusé de réception est arrivé, avec le contenu, la date et l’heure.' : 'Je sais qui envoie l’accusé de réception, et il part le jour même.', 'Le lien est aussi dans l’e-mail de confirmation de commande.'] },
     c.b2c && { t: 'Avant le paiement', l: ['Le délai, les frais de retour et l’emplacement du lien de rétractation sont écrits avant le paiement.', 'Le bouton final dit clairement qu’il oblige à payer.', c.exceptions.length && 'Les articles non repris le disent sur leur fiche.', c.num && 'La case « accès immédiat » est distincte des CGV et n’est pas pré-cochée.', c.serv && 'La case « commencer tout de suite » est distincte des CGV et n’est pas pré-cochée.', c.biens && 'L’avis européen sur la garantie légale est affiché de façon visible (obligation européenne depuis le 27 septembre 2026).'] },
-    { t: 'Mes textes', l: ['Mes CGV, mentions légales, page confidentialité et page cookies ont un lien en bas de chaque page.', 'J’ai relu chaque texte et vérifié qu’il correspond à ce que je fais vraiment.', c.manque.size ? `J’ai complété les ${c.manque.size} informations encore manquantes.` : 'Aucune mention « à compléter » ne reste dans mes textes.', c.b2c && 'J’ai adhéré à un médiateur de la consommation et ses coordonnées sont exactes.', c.b2c && 'J’envoie les CGV et le formulaire type avec chaque confirmation de commande.', c.outils.some(o => o.consent && ['stats', 'pub', 'chat'].includes(o.cat)) && 'Rien ne se dépose avant l’accord du visiteur, et « Refuser » est aussi visible qu’« Accepter ».', c.s.rep && 'Mes identifiants uniques REP sont affichés.'] },
-    { t: 'Mon organisation', l: ['Je note chaque rétractation dans le registre.', 'Je rembourse au plus tard 14 jours après la déclaration.', (c.abo || c.s.recurrent) && 'Mon site a aussi un lien « Résilier votre contrat » pour les abonnements.', 'Je relis mes textes une fois par an et à chaque changement (livraison, outils, produits).'] }
+    { t: 'Mes textes', l: ['Mes CGV, mentions légales, page confidentialité et page cookies ont un lien en bas de chaque page.', 'J’ai relu chaque texte et vérifié qu’il correspond à ce que je fais vraiment.', c.manque.size ? `J’ai complété les ${c.manque.size} informations encore manquantes.` : 'Aucune mention « à compléter » ne reste dans mes textes.', c.b2c && 'J’ai adhéré à un médiateur de la consommation et ses coordonnées sont exactes.', c.b2b && !c.b2c && 'Un particulier ne peut pas commander, ou je lui applique les règles des consommateurs.', c.b2c && 'J’envoie les CGV et le formulaire type avec chaque confirmation de commande.', c.outils.some(o => o.consent && ['stats', 'pub', 'chat'].includes(o.cat)) && 'Rien ne se dépose avant l’accord du visiteur, et « Refuser » est aussi visible qu’« Accepter ».', c.s.rep && 'Mes identifiants uniques REP sont affichés.'] },
+    { t: 'Mon organisation', l: [c.b2c && 'Je note chaque rétractation dans le registre.', c.b2c && 'Je rembourse au plus tard 14 jours après la déclaration.', c.b2c && (c.abo || c.s.recurrent) && 'Mon site a aussi un lien « Résilier votre contrat » pour les abonnements.', 'Je relis mes textes une fois par an et à chaque changement (livraison, outils, produits).'] }
   ].filter(Boolean).map(g => ({ t: nb(g.t), l: g.l.filter(Boolean).map(nb) }));
+
+  /* passe tous les textes une fois : c.manque contient alors la liste complète de ce qui reste à remplir */
+  T.releve = c => { if (c.b2c) { T.cgv(c); T.infos(c); } if (c.b2b) T.cgvPro(c); T.mentions(c); T.confidentialite(c); return [...c.manque.keys()]; };
 
   /* ---------- rendus texte et HTML ---------- */
   const esc = x => String(x).replace(/[&<>"]/g, k => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[k]));
