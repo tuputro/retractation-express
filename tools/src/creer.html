@@ -1,0 +1,17 @@
+<!--{"titre":"Créer mon bouton de rétractation et mes textes | Rétractation Express","desc":"Répondez à huit étapes courtes, essayez votre bouton de rétractation et lisez votre dossier en direct. Aperçu gratuit, sans compte, rien n’est envoyé.","js":["assets/data.js","assets/widget.js","assets/textes.js","assets/code.js","assets/doc.js","assets/creer.js"],"css":["assets/creer.css"],"classe":"creer"}-->
+<div class="cr-tete lilas"><div><h1>Créer mon bouton et mes textes</h1><p>Aucun compte. Vos réponses restent sur cet appareil.</p></div>
+<div class="cr-outils"><button type="button" class="k-btn ghost" id="b-exemple">Remplir avec un exemple</button><button type="button" class="k-btn ghost" id="b-plus" aria-expanded="false" aria-controls="cr-menu">Ma sauvegarde</button>
+<div class="cr-menu" id="cr-menu" hidden><button type="button" id="b-export">Enregistrer un fichier de sauvegarde</button><label for="b-import">Ouvrir un fichier de sauvegarde<input type="file" id="b-import" accept=".json,application/json"></label><button type="button" id="b-vider">Tout effacer et recommencer</button></div></div></div>
+<div class="cr-onglets" role="tablist" aria-label="Affichage">
+<button role="tab" type="button" id="o-questions" aria-controls="p-questions" data-vue="questions" aria-selected="true">Questions</button>
+<button role="tab" type="button" id="o-bouton" aria-controls="p-bouton" data-vue="bouton" aria-selected="false" tabindex="-1"><span class="long">Mon </span><span class="maj">bouton</span></button>
+<button role="tab" type="button" id="o-dossier" aria-controls="p-dossier" data-vue="dossier" aria-selected="false" tabindex="-1"><span class="long">Mon </span><span class="maj">dossier</span></button>
+<button role="tab" type="button" id="o-fichiers" aria-controls="p-fichiers" data-vue="fichiers" aria-selected="false" tabindex="-1"><span class="long">Mes </span><span class="maj">fichiers</span></button></div>
+<div class="cr-g" id="cr-g" data-vue="questions">
+  <section class="cr-q" id="p-questions" aria-label="Questionnaire"><div id="questionnaire"><noscript><p>Le questionnaire a besoin de JavaScript, car tout se passe dans votre navigateur. Activez-le puis rechargez la page. En attendant, vous pouvez lire <a href="guides.html">nos guides</a>.</p></noscript></div><div id="fin" hidden></div></section>
+  <div class="cr-a">
+    <section id="p-bouton" class="cr-p" aria-label="Aperçu du bouton"><p class="cr-aide">Essayez-le comme un client. C’est le code que vous installerez.</p><div class="vitrine"><div class="c-barre" aria-hidden="true"><i></i><i></i><i></i><span id="v-url"></span></div><div class="v-pied"><span aria-hidden="true">Livraison<br>Nos conditions</span><div id="v-acces"></div></div><p class="v-rep" aria-hidden="true">Le lien ci-dessus ouvre cette page</p><div class="v-page" id="v-page"></div></div><p class="cr-contraste" id="cr-contraste"></p></section>
+    <section id="p-dossier" class="cr-p" aria-label="Aperçu du dossier" hidden><p class="cr-aide" id="cr-manque"></p><div id="apercu"></div></section>
+    <section id="p-fichiers" class="cr-p" aria-label="Fichiers livrés" hidden><p class="cr-aide" id="cr-fich-aide"></p><div id="fichiers"></div></section>
+  </div>
+</div>

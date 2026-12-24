@@ -123,6 +123,9 @@
     return { aller: function (n, d) { for (var k in d || {}) D[k] = d[k]; etape = n; if (n === 3 && !accuse) accuse = { date: dateFr(new Date()), numero: 'RTX-0001' }; if (n < 3) accuse = null; afficher(); } };
   };
 
+  /* pose les styles du parcours une seule fois dans la page (aperçus du site) */
+  RTX.style = () => { if (!document.getElementById('rtx-css')) { const e = document.createElement('style'); e.id = 'rtx-css'; e.textContent = RTX.css; document.head.appendChild(e); } };
+
   /* Encre lisible sur une couleur : renvoie la teinte (sombre ou blanche) au meilleur contraste */
   const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   RTX.contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };

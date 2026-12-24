@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer mon bouton de rétractation et mes textes | Rétractation Express</title>
+<meta name="description" content="Répondez à huit étapes courtes, essayez votre bouton de rétractation et lisez votre dossier en direct. Aperçu gratuit, sans compte, rien n’est envoyé.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9cbf7">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Rétractation Express">
+<meta property="og:title" content="Créer mon bouton de rétractation et mes textes | Rétractation Express"><meta property="og:description" content="Répondez à huit étapes courtes, essayez votre bouton de rétractation et lisez votre dossier en direct. Aperçu gratuit, sans compte, rien n’est envoyé.">
+<meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un bouton « Renoncer au contrat ici » et un colis qui fait demi-tour sur un tapis roulant">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/creer.css">
+</head>
+<body class="creer">
+<a class="passe" href="#contenu">Aller au contenu</a>
+<header class="haut" data-header><a class="marque" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" rx="14" fill="#2c0a33" stroke="none"/><path fill="#fff" stroke="none" d="M11 15h42v35H11z"/><path d="M11 26h42" stroke-width="2.500"/><path d="M28 15h8v11h-8z" fill="#d9cbf7" stroke-width="2"/><path class="fleche" d="M25 43h11a5 5 0 0 0 0-10H25m5-4.500-5 4.500 5 4.500" stroke="#ff5b47" stroke-width="3.600"/></svg><span>Rétractation<br>Express</span></a>
+<button class="bascule" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+<nav class="menu" id="menu" data-nav aria-label="Navigation principale"><a href="exemple.html">Voir un exemple</a><a href="outils.html">Outils gratuits</a><a href="guides.html">Guides</a><a href="aide.html">Aide</a><a class="k-btn" href="creer.html">Créer mon bouton</a></nav></header>
+<main id="contenu">
+<div class="cr-tete lilas"><div><h1>Créer mon bouton et mes textes</h1><p>Aucun compte. Vos réponses restent sur cet appareil.</p></div>
+<div class="cr-outils"><button type="button" class="k-btn ghost" id="b-exemple">Remplir avec un exemple</button><button type="button" class="k-btn ghost" id="b-plus" aria-expanded="false" aria-controls="cr-menu">Ma sauvegarde</button>
+<div class="cr-menu" id="cr-menu" hidden><button type="button" id="b-export">Enregistrer un fichier de sauvegarde</button><label for="b-import">Ouvrir un fichier de sauvegarde<input type="file" id="b-import" accept=".json,application/json"></label><button type="button" id="b-vider">Tout effacer et recommencer</button></div></div></div>
+<div class="cr-onglets" role="tablist" aria-label="Affichage">
+<button role="tab" type="button" id="o-questions" aria-controls="p-questions" data-vue="questions" aria-selected="true">Questions</button>
+<button role="tab" type="button" id="o-bouton" aria-controls="p-bouton" data-vue="bouton" aria-selected="false" tabindex="-1"><span class="long">Mon </span><span class="maj">bouton</span></button>
+<button role="tab" type="button" id="o-dossier" aria-controls="p-dossier" data-vue="dossier" aria-selected="false" tabindex="-1"><span class="long">Mon </span><span class="maj">dossier</span></button>
+<button role="tab" type="button" id="o-fichiers" aria-controls="p-fichiers" data-vue="fichiers" aria-selected="false" tabindex="-1"><span class="long">Mes </span><span class="maj">fichiers</span></button></div>
+<div class="cr-g" id="cr-g" data-vue="questions">
+  <section class="cr-q" id="p-questions" aria-label="Questionnaire"><div id="questionnaire"><noscript><p>Le questionnaire a besoin de JavaScript, car tout se passe dans votre navigateur. Activez-le puis rechargez la page. En attendant, vous pouvez lire <a href="guides.html">nos guides</a>.</p></noscript></div><div id="fin" hidden></div></section>
+  <div class="cr-a">
+    <section id="p-bouton" class="cr-p" aria-label="Aperçu du bouton"><p class="cr-aide">Essayez-le comme un client. C’est le code que vous installerez.</p><div class="vitrine"><div class="c-barre" aria-hidden="true"><i></i><i></i><i></i><span id="v-url"></span></div><div class="v-pied"><span aria-hidden="true">Livraison<br>Nos conditions</span><div id="v-acces"></div></div><p class="v-rep" aria-hidden="true">Le lien ci-dessus ouvre cette page</p><div class="v-page" id="v-page"></div></div><p class="cr-contraste" id="cr-contraste"></p></section>
+    <section id="p-dossier" class="cr-p" aria-label="Aperçu du dossier" hidden><p class="cr-aide" id="cr-manque"></p><div id="apercu"></div></section>
+    <section id="p-fichiers" class="cr-p" aria-label="Fichiers livrés" hidden><p class="cr-aide" id="cr-fich-aide"></p><div id="fichiers"></div></section>
+  </div>
+</div>
+</main>
+<footer class="bas"><div class="bord" aria-hidden="true"></div><div class="dedans"><div><a class="marque" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" rx="14" fill="#2c0a33" stroke="none"/><path fill="#fff" stroke="none" d="M11 15h42v35H11z"/><path d="M11 26h42" stroke-width="2.500"/><path d="M28 15h8v11h-8z" fill="#d9cbf7" stroke-width="2"/><path class="fleche" d="M25 43h11a5 5 0 0 0 0-10H25m5-4.500-5 4.500 5 4.500" stroke="#ff5b47" stroke-width="3.600"/></svg><span>Rétractation<br>Express</span></a><p class="petit">Service privé d’aide à la rédaction pour les boutiques en ligne. Nous ne sommes ni un cabinet d’avocats, ni un service de l’État.</p></div>
+<nav aria-label="Le service"><h2>Le service</h2><ul><li><a href="creer.html">Créer mon bouton</a></li><li><a href="exemple.html">Voir un exemple</a></li><li><a href="index.html#prix">Prix</a></li><li><a href="retrouver.html">Retrouver mon achat</a></li></ul></nav>
+<nav aria-label="Outils et guides"><h2>Gratuit</h2><ul><li><a href="test.html">Tester mon site</a></li><li><a href="delai.html">Calculer un délai</a></li><li><a href="formulaire.html">Formulaire type</a></li><li><a href="guides.html">Tous les guides</a></li></ul></nav>
+<nav aria-label="Informations"><h2>Informations</h2><ul><li><a href="aide.html">Aide et questions</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></nav></div>
+<p class="mentions">Vos réponses restent dans votre navigateur. Aucun compte, aucun cookie publicitaire. Textes vérifiés en décembre 2026.</p></footer>
+<script src="config.js"></script>
+<script src="kit/pdf.js"></script>
+<script src="kit/kit.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/widget.js"></script>
+<script src="assets/textes.js"></script>
+<script src="assets/code.js"></script>
+<script src="assets/doc.js"></script>
+<script src="assets/creer.js"></script>
+</body>
+</html>
