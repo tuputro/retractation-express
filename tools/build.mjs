@@ -7,7 +7,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const icone = s => illus[s] || (() => { throw new Error('illustration inconnue ' + s); })();
 const pages = fs.readdirSync(src).filter(f => f.endsWith('.html')).map(f => { const t = fs.readFileSync(src + f, 'utf8'), m = t.match(/^<!--(\{[\s\S]*?\})-->\n/); return { f, ...JSON.parse(m[1]), corps: t.slice(m[0].length) }; });
 const guides = pages.filter(p => p.guide).sort((a, b) => a.ordre - b.ordre);
-const rayon = (l, sauf) => `<ul class="rayon">${l.filter(p => p.f !== sauf).map(p => `<li><a href="${p.f}"><b>${p.court}</b><span>${p.resume}</span>${icone(p.illus)}</a></li>`).join('')}</ul>`;
+const rayon = (l, sauf) => `<ul class="rayon" data-stagger="60" data-kind="left">${l.filter(p => p.f !== sauf).map(p => `<li><a href="${p.f}"><b>${p.court}</b><span>${p.resume}</span>${icone(p.illus)}</a></li>`).join('')}</ul>`;
 const entete = () => `<a class="passe" href="#contenu">Aller au contenu</a>
 <header class="haut" data-header><a class="marque" href="index.html">${icone('logo')}<span>Rétractation<br>Express</span></a>
 <button class="bascule" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
