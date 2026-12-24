@@ -26,4 +26,4 @@ La racine se sert telle quelle. Pour modifier une page, changer `tools/src/<page
 2. Garder les mêmes offres dans `config.js` et `functions/_lib/offres.js`.
 3. Ajouter `STRIPE_SECRET_KEY` dans Cloudflare Pages.
 4. `node tools/lancer.mjs https://votre-domaine.fr` : active le paiement, retire le noindex, crée le plan du site. Ne pas relancer `tools/build.mjs` ensuite sans refaire cette étape.
-5. Relire les textes réglementaires de `assets/textes.js` sur Légifrance (annexes R. 221-1, R. 221-3, D. 211-2 et D. 211-3), puis une fois par an.
+5. Relire les textes réglementaires de `assets/textes.js` sur Légifrance (annexes R. 221-1, R. 221-3, D. 211-2, D. 211-3 et D. 211-4), puis une fois par an.

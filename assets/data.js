@@ -105,12 +105,12 @@
   D.exemples = {
     mode: { ent: { nom: 'Atelier Pomme de Pluie', siret: '', adresse: '14 rue du Lavoir', cp: '35000', ville: 'Rennes' }, forme: 'sasu', capital: '2000', rcs: 'Rennes', immat: '000 000 000', tva: '', email: 'bonjour@pommedepluie.example', tel: '02 00 00 00 00', directeur: 'Camille Exemple',
       site: { nom: 'Pomme de Pluie', url: 'www.pommedepluie.example' }, plateforme: 'woo', clients: 'b2c', zones: ['fr', 'dom', 'ue'], hebergeur: { nom: 'OVH SAS', adresse: '2 rue Kellermann, 59100 Roubaix, France', tel: '' },
-      produits: ['standard', 'perso', 'hygiene', 'numerique'], persoDesc: 'imperméables brodés au prénom de l’enfant', activite: 'vêtements de pluie et accessoires pour enfants', 
+      produits: ['standard', 'perso', 'hygiene', 'numerique'], numMode: ['fois'], persoDesc: 'imperméables brodés au prénom de l’enfant', activite: 'vêtements de pluie et accessoires pour enfants', 
       liv: { modes: ['Colissimo', 'Mondial Relay'], prep: 2, delai: 6, frais: '4,90 € en point relais, 6,90 € à domicile', franco: 80, lieu: false }, ret: { delai: 30, frais: 'client', cout: '4,90 €', partiel: true, memeAdresse: true, echange: true },
       pay: ['Carte bancaire', 'PayPal', 'Paiement en plusieurs fois'], med: { choisi: true, nom: 'Médiation Exemple Conso', adresse: '1 place de l’Exemple, 75000 Paris', site: 'www.mediation.example' }, garantie: false, rep: true, idu: 'FR000000_01EXEM (emballages)', outils: ['ga', 'meta', 'news', 'compte'], emailRgpd: '', newsNom: 'Brevo',
       langue: ['fr', 'en'], couleur: '#ff5b47', arrondi: 12, envoi: 'wp', page: 'www.pommedepluie.example/retractation' },
     formation: { ent: { nom: 'Lina Exemple', siret: '', adresse: '3 impasse des Tilleuls', cp: '69007', ville: 'Lyon' }, forme: 'micro', immat: '000 000 000', email: 'lina@photofacile.example', tel: '04 00 00 00 00', directeur: 'Lina Exemple', site: { nom: 'Photo Facile', url: 'photofacile.example' }, plateforme: 'tunnel', clients: 'mixte', zones: ['fr', 'ue'], hebergeur: { nom: '', adresse: '', tel: '' },
-      produits: ['numerique', 'service'], activite: 'cours de photo en ligne', liv: {}, ret: { delai: 14, partiel: false }, pay: ['Carte bancaire'], med: { choisi: false }, garantie: false, rep: false, outils: ['news'], langue: ['fr'], couleur: '#6d5dfc', arrondi: 30, envoi: 'service', page: 'photofacile.example/retractation' }
+      produits: ['numerique', 'service'], numMode: ['duree'], numPeriode: '12 mois', activite: 'cours de photo en ligne', liv: {}, ret: { delai: 14, partiel: false }, pay: ['Carte bancaire'], med: { choisi: false }, garantie: false, rep: false, outils: ['news'], langue: ['fr'], couleur: '#6d5dfc', arrondi: 30, envoi: 'service', page: 'photofacile.example/retractation' }
   };
   D.vide = { ent: {}, site: {}, hebergeur: {}, liv: {}, ret: {}, med: {} };
 

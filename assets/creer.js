@@ -18,6 +18,7 @@
     boucle = false; });
 
   const pro = s => s.clients === 'b2b', part = s => !pro(s), a = (...k) => s => k.some(x => (s.produits || []).includes(x)), biens = s => a('standard', 'perso', 'perissable', 'hygiene', 'audio', 'abo', 'presse', 'melange')(s) || !(s.produits || []).length, soc = s => ['sasu', 'eurl', 'autre'].includes(s.forme);
+  const MODES = [{ v: 'fois', label: 'En une fois', desc: 'Un fichier à télécharger et à garder' }, { v: 'duree', label: 'Pendant une durée', desc: 'Logiciel par abonnement, vidéos accessibles 12 mois…' }];
   const etapes = [
     { id: 'entreprise', title: 'Votre entreprise', short: 'Entreprise', intro: 'Ces informations vont dans vos mentions légales et vos conditions de vente. Le nom et l’e-mail suffisent pour avancer, vous compléterez plus tard.', fields: [
       { k: 'ent', t: 'company', label: 'Retrouver mon entreprise', help: 'Tapez son nom ou son SIRET : l’annuaire public des entreprises remplit le reste.' },
@@ -38,6 +39,9 @@
       { k: 'produits', t: 'multi', label: 'Types de produits', req: 1, opts: DATA.produits.filter(p => !p.rare).map(p => ({ v: p.v, label: p.label, desc: p.desc, icon: I(`<path d="${ico[p.v]}"/>`) })), reqMsg: 'Cochez au moins un type de produit.', validate: () => '' },
       { k: 'produits', t: 'chips', label: 'Et ces cas plus rares ?', opts: DATA.produits.filter(p => p.rare).map(p => ({ v: p.v, label: p.court })) },
       { k: 'persoDesc', label: 'Qu’est-ce qui est personnalisé ?', ph: 'Bracelets gravés au prénom', when: a('perso'), maxlength: 200 }, { k: 'recurrent', t: 'yesno', label: 'Vendez-vous un service par abonnement ?', when: a('service') },
+      { k: 'numMode', t: 'multi', label: 'Comment fournissez-vous vos contenus numériques ?', req: 1, when: a('numerique'), help: 'L’encadré obligatoire sur la garantie n’est pas le même dans les deux cas.', opts: MODES },
+      { k: 'numMode', t: 'multi', label: 'Votre service est-il numérique ?', when: s => a('service')(s) && !a('numerique')(s), help: 'Ne cochez rien pour une prestation humaine, comme un coaching ou une séance.', opts: MODES },
+      { k: 'numPeriode', label: 'Pendant combien de temps ?', ph: '12 mois', when: s => a('numerique', 'service')(s) && (s.numMode || []).includes('duree'), maxlength: 80, help: 'Écrivez une durée. Plusieurs formules ? « 1 mois ou 12 mois, selon la formule choisie ».' },
       { k: 'verdict', t: 'info', label: 'Ce que cela donne', when: s => part(s) && (s.produits || []).length, body: s => h('div.verdicts', (s.produits || []).map(DATA.produit).filter(Boolean).map(p => h('div', h('b', p.court, h('em', { class: p.droit === 'oui' ? 'oui' : '' }, { oui: 'Rétractation possible', non: 'Pas de rétractation', cond: 'Sous conditions' }[p.droit])), h('p', T.nb(p.resume))))) }] },
     { id: 'livraison', title: 'Prix, paiement et livraison', short: 'Livraison', fields: [
       { k: 'franchiseTva', t: 'yesno', label: 'Êtes-vous en franchise de TVA ?', help: 'C’est le cas de la plupart des micro-entreprises : vous ne facturez pas la TVA.' }, { k: 'pay', t: 'chips', label: 'Moyens de paiement', opts: DATA.paiements, def: ['Carte bancaire'] },
@@ -75,7 +79,9 @@
 
   /* ---------- questionnaire ---------- */
   const boite = $('#questionnaire'), fin = $('#fin');
-  const wiz = K.wizard({ el: boite, store: st, steps: etapes, finishLabel: 'Voir mon résultat', onFinish: terminer, onStep: (i, e) => { if (innerWidth > 960) onglet(e.id === 'bouton' ? 'bouton' : ['entreprise', 'boutique'].includes(e.id) ? vue : vue === 'fichiers' ? 'dossier' : vue); } });
+  /* deux champs peuvent partager la même réponse (produits courants et rares) : chacun garde ses propres identifiants et son libellé */
+  const uniques = () => { const vus = new Set(), suf = (v, n) => v.split(' ').map(x => x + '-b' + n).join(' '); $$('.k-field', boite).forEach((w, n) => { const ids = $$('[id]', w); if (ids.some(e => vus.has(e.id))) { ids.forEach(e => { e.id += '-b' + n; if (e.name) e.name += '-b' + n; }); ['for', 'aria-labelledby', 'aria-describedby'].forEach(k => $$(`[${k}]`, w).forEach(e => e.setAttribute(k, suf(e.getAttribute(k), n)))); } ids.forEach(e => vus.add(e.id)); }); };
+  const wiz = K.wizard({ el: boite, store: st, steps: etapes, finishLabel: 'Voir mon résultat', onFinish: terminer, onStep: (i, e) => { uniques(); if (innerWidth > 960) onglet(e.id === 'bouton' ? 'bouton' : ['entreprise', 'boutique'].includes(e.id) ? vue : vue === 'fichiers' ? 'dossier' : vue); } });
 
   /* ---------- onglets ---------- */
   function onglet(v, focus) {
@@ -117,7 +123,7 @@
   const colis = '<svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff" d="M6 6h108v86H6z"/><path fill="#f3eefd" d="M6 6h108v26H6z"/><path fill="#a98fdb" d="M51 6h18v26H51z"/><path stroke-width="5" d="M44 74h26a12 12 0 0 0 0-24H44m10-10-10 10 10 10"/></svg>';
   function terminer() {
     const s = st.s, c = T.ctx(s), l = T.releve(c), ouvert = !!K.access(OFFRE), n = CODE.fichiers(s).length + 1, tete = h('h2', { tabindex: '-1' }, ouvert ? 'Vos fichiers sont prêts' : 'Votre pack est prêt');
-    const ou = { entreprise: /entreprise|SIRET|adresse postale|e-mail|téléphone|forme|directeur|nom et prénom/, boutique: /boutique|adresse du site|hébergeur/, garanties: /médiateur|garantie|REP|titre/, retours: /retour/, bouton: /page de rétractation/ }, vers = m => { const v = wiz.steps(), id = Object.keys(ou).find(k => ou[k].test(m)); return Math.max(0, v.findIndex(e => e.id === id)); };
+    const ou = { entreprise: /entreprise|SIRET|adresse postale|e-mail|téléphone|forme|directeur|nom et prénom/, boutique: /boutique|adresse du site|hébergeur/, produits: /durée d’accès/, garanties: /médiateur|garantie|REP|titre/, retours: /retour/, bouton: /page de rétractation/ }, vers = m => { const v = wiz.steps(), id = Object.keys(ou).find(k => ou[k].test(m)); return Math.max(0, v.findIndex(e => e.id === id)); };
     const scene = h('div.f-scene', { 'aria-hidden': 'true', html: colis + '<div class="tapis"><i></i></div>' });
     fin.replaceChildren(...[scene, tete, h('p.chapo', ouvert ? 'Téléchargez tout d’un coup, ou copiez un fichier à la fois. Commencez par « A-LIRE-EN-PREMIER.txt » : il vous guide pas à pas.' : c.b2c ? `${n} fichiers pour ${c.pfNom === 'Site sur mesure' ? 'votre site' : c.pfNom}, accordés à vos réponses. Essayez encore votre bouton, lisez votre dossier, puis décidez.` : `${n} fichiers accordés à vos réponses. Lisez votre dossier, puis décidez.`),
       l.length ? h('div.f-manque', h('h3', `Encore ${l.length} information${l.length > 1 ? 's' : ''} à compléter`), h('ul', l.slice(0, 8).map(m => h('li', m[0].toUpperCase() + m.slice(1))), l.length > 8 ? h('li', `et ${l.length - 8} autres`) : null), h('p', 'Vous pouvez le faire maintenant ou plus tard, pendant 12 mois.'), h('button.k-btn.ghost', { type: 'button', onclick: () => reprendre(vers(l[0])) }, 'Compléter maintenant')) : null,

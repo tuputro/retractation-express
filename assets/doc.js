@@ -39,15 +39,18 @@
   }
 
   function blocs(d, b, o = {}) {
+    const sz = o.size || 9.8;
     for (let i = 0; i < b.length; i++) { const x = b[i], suit = b[i + 1];
-      if (/^h/.test(x[0]) && suit && suit[0] === 'p' && !d.space(34 + Math.min(75, d.measure(suit[1], d.W, { size: 9.8, lh: 1.46 })))) d.addPage(); // un titre ne reste jamais seul en bas de page
+      if (/^h/.test(x[0]) && suit && suit[0] === 'p' && !d.space(34 + Math.min(75, d.measure(suit[1], d.W, { size: sz, lh: 1.46 })))) d.addPage(); // un titre ne reste jamais seul en bas de page
       if (x[0] === 'h') d.h2(x[1]); else if (x[0] === 'h3') d.h3(x[1]);
-      else if (x[0] === 'p') { const hh = d.measure(x[1], d.W, { size: 9.8, lh: 1.46 }); if (!d.space(hh) && (hh < 75 || !d.space(hh * .5))) d.addPage(); d.text(x[1], { size: 9.8, lh: 1.46, after: 6 }); }
-      else if (x[0] === 'ul') d.list(x[1], { size: 9.8 }); else if (x[0] === 'ol') d.list(x[1], { size: 9.8, ordered: true });
+      else if (x[0] === 'p') { const hh = d.measure(x[1], d.W, { size: sz, lh: 1.46 }); if (!d.space(hh) && (hh < 75 || !d.space(hh * .5))) d.addPage(); d.text(x[1], { size: sz, lh: 1.46, after: 6 }); }
+      else if (x[0] === 'ul') d.list(x[1], { size: sz }); else if (x[0] === 'ol') d.list(x[1], { size: sz, ordered: true });
       else if (x[0] === 'table') d.table({ cols: x[1].map((l, i) => ({ w: x[3][i], label: l, bold: i === 0 })), rows: x[2], size: 8.4, zebra: true });
       else if (x[0] === 'box') encadre(d, x[1], x[2]);
     }
   }
+  /* hauteur estimée d'une suite de blocs : un texte court n'est pas coupé pour deux lignes */
+  const haut = (d, b, sz = 9.8) => b.reduce((h, x) => h + (x[0] === 'h' ? 34 : x[0] === 'p' ? d.measure(x[1], d.W, { size: sz, lh: 1.46 }) + 6 : x[0] === 'table' ? 30 + x[2].reduce((t, l) => t + 10 + Math.max(...l.map((v, i) => d.measure(v, d.W * x[3][i] - 12, { size: 8.4, lh: 1.32, bold: i === 0 }))), 0) : 60), 0);
   function encadre(d, titre, paras) { // encadré réglementaire, coupé proprement d'une page à l'autre
     const pad = 11, w = d.W, x = d.m.l, sz = 8.3, o = { size: sz, lh: 1.36 }; d.gap(2); d.ensure(90);
     let debut = d.y, page = d.p; d.y += pad; d.y += d.block(titre, x + pad, d.y, w - pad * 2, { size: 9.4, bold: true }) + 4;
@@ -120,12 +123,12 @@
     }
     if (c.b2b) { partie(d, 'Conditions pour les clients professionnels', 'À publier à la suite, ou à envoyer sur demande.', { place: 330 }); blocs(d, T.cgvPro(c)); }
     if (c.b2c) {
-      partie(d, 'Informations sur la rétractation', 'Modèle d’information prévu par le code de la consommation, complété pour vous.', { place: 330 }); blocs(d, T.infos(c));
+      partie(d, 'Informations sur la rétractation', 'Modèle d’information prévu par le code de la consommation, complété pour vous.', { place: 95 + haut(d, T.infos(c)) }); blocs(d, T.infos(c), { size: d.y + haut(d, T.infos(c)) > d.bottom ? 9.1 : 9.8 });
       partie(d, 'Formulaire type de rétractation', 'À joindre aux conditions de vente et à l’e-mail de confirmation.'); O.formulaire(d, c);
     }
     partie(d, 'Mentions légales', 'À publier sur une page dédiée, avec un lien en bas de toutes les pages.', { place: 330 }); blocs(d, T.mentions(c));
     partie(d, 'Politique de confidentialité', 'À publier sur une page distincte des conditions de vente.', { place: 330 }); blocs(d, T.confidentialite(c));
-    partie(d, 'Page cookies', 'À publier sur sa propre page, avec un lien « Gérer mes cookies » si vous avez un bandeau.', { place: 300 }); blocs(d, T.cookies(c));
+    partie(d, 'Page cookies', 'À publier sur sa propre page, avec un lien « Gérer mes cookies » si vous avez un bandeau.', { place: 95 + haut(d, T.cookies(c)) }); blocs(d, T.cookies(c));
     if (c.b2c) {
     partie(d, 'Cases à cocher et mentions courtes', 'Les phrases à copier au bon endroit de la boutique.', { place: 260 });
     { const b = T.courts(c); for (let i = 0; i < b.length;) { const t = b[i++]; const ps = []; while (i < b.length && b[i][0] === 'p') ps.push(b[i++][1]); const hh = d.measure(ps[0], d.W - 28, { size: 10, lh: 1.45 }) + 20; d.ensure(hh + 34); d.h3(t[1]); d.rect(50, d.y, d.W, hh, { fill: C.pale, radius: 5 }); d.block(ps[0], 64, d.y + 10, d.W - 28, { size: 10, lh: 1.45 }); d.y += hh + 6; ps.slice(1).forEach(q => d.text(q, { size: 9, color: C.doux })); d.gap(8); } }
@@ -143,7 +146,7 @@
     partie(d, 'Liste de contrôle avant mise en ligne', 'Cochez chaque ligne après l’avoir vérifiée vous-même.');
     T.checklist(c).forEach(g => { d.ensure(70); d.h2(g.t); d.list(g.l, { check: true, size: 10, lh: 1.42 }); });
     partie(d, 'Sources, limites et validation', '', { place: 420 }); placer(true);
-    d.h2('Textes utilisés'); d.list([c.b2c && 'Code de la consommation, articles L. 221-5 (information), L. 221-18 à L. 221-28 (rétractation), D. 221-5 (fonctionnalité en ligne), R. 221-1 et R. 221-3 (modèles), L. 242-4, L. 242-10 et L. 242-13 (sanctions).', 'Ordonnance n° 2026-2 et décret n° 2026-3 du 5 janvier 2026 ; directive (UE) 2023/2673.', c.b2c && 'Code de la consommation, articles D. 211-2 et D. 211-3 (encadrés sur les garanties), L. 616-1 (médiateur).', 'Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (mentions légales) ; RGPD, article 13 ; lignes directrices de la CNIL sur les cookies.', c.b2b && 'Code de commerce, articles L. 441-1, L. 441-10 et D. 441-5.'].filter(Boolean).map(T.nb), { size: 9.6 });
+    d.h2('Textes utilisés'); d.list([c.b2c && 'Code de la consommation, articles L. 221-5 (information), L. 221-18 à L. 221-28 (rétractation), D. 221-5 (fonctionnalité en ligne), R. 221-1 et R. 221-3 (modèles), L. 242-4, L. 242-10 et L. 242-13 (sanctions).', 'Ordonnance n° 2026-2 et décret n° 2026-3 du 5 janvier 2026 ; directive (UE) 2023/2673.', c.b2c && 'Code de la consommation, articles D. 211-2 à D. 211-4 (encadrés sur les garanties), L. 616-1 (médiateur).', 'Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (mentions légales) ; RGPD, article 13 ; lignes directrices de la CNIL sur les cookies.', c.b2b && 'Code de commerce, articles L. 441-1, L. 441-10 et D. 441-5.'].filter(Boolean).map(T.nb), { size: 9.6 });
     d.text('Textes vérifiés en décembre 2026. Les liens vers chaque source sont sur la page « Aide » du site Rétractation Express.', { size: 9.2, color: C.doux });
     d.h2('Ce que ce dossier ne fait pas'); d.text(T.nb('Rétractation Express est un service privé d’aide à la rédaction. Ce dossier n’est ni un conseil juridique personnalisé, ni une garantie de conformité. Il dépend de l’exactitude de vos réponses et de ce que vous faites vraiment. Faites relire vos textes par un avocat si vous vendez des produits réglementés (alcool, santé, alimentation spécialisée), si vous visez plusieurs pays, si vous êtes une place de marché, ou en cas de litige.'), { size: 9.8, lh: 1.48 });
     d.h2('Validation par le vendeur'); d.text('J’ai relu ce dossier, corrigé ce qui devait l’être et vérifié que les textes correspondent au fonctionnement réel de ma boutique.', { size: 9.8, after: 10 });
