@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrouver mon achat et mes fichiers | Rétractation Express</title>
+<meta name="description" content="Vous avez changé d’appareil ou effacé votre navigateur ? Entrez votre référence de paiement et ouvrez votre fichier de sauvegarde pour tout retrouver.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9cbf7">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Rétractation Express">
+<meta property="og:title" content="Retrouver mon achat et mes fichiers | Rétractation Express"><meta property="og:description" content="Vous avez changé d’appareil ou effacé votre navigateur ? Entrez votre référence de paiement et ouvrez votre fichier de sauvegarde pour tout retrouver.">
+<meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un bouton « Renoncer au contrat ici » et un colis qui fait demi-tour sur un tapis roulant">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/outils.css">
+</head>
+<body data-prive>
+<a class="passe" href="#contenu">Aller au contenu</a>
+<header class="haut" data-header><a class="marque" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" rx="14" fill="#2c0a33" stroke="none"/><path fill="#fff" stroke="none" d="M11 15h42v35H11z"/><path d="M11 26h42" stroke-width="2.500"/><path d="M28 15h8v11h-8z" fill="#d9cbf7" stroke-width="2"/><path class="fleche" d="M25 43h11a5 5 0 0 0 0-10H25m5-4.500-5 4.500 5 4.500" stroke="#ff5b47" stroke-width="3.600"/></svg><span>Rétractation<br>Express</span></a>
+<button class="bascule" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button>
+<nav class="menu" id="menu" data-nav aria-label="Navigation principale"><a href="exemple.html">Voir un exemple</a><a href="outils.html">Outils gratuits</a><a href="guides.html">Guides</a><a href="aide.html">Aide</a><a class="k-btn" href="creer.html">Créer mon bouton</a></nav></header>
+<main id="contenu">
+<div class="page-tete"><div class="duo"><div><h1>Retrouver mon achat</h1><p class="chapo">Vos réponses et votre accès sont gardés dans votre navigateur. Si vous changez d’appareil, deux gestes suffisent.</p></div><svg viewBox="0 0 120 100" class="colis" aria-hidden="true" focusable="false" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="boite"><path fill="#fff" d="M6 6h108v86.4h-108z"/><path fill="#f3eefd" d="M6 6h108v25.92h-108z"/><path fill="#a98fdb" d="M51.36 6h17.28v25.92h-17.28z"/><path class="fleche" stroke-width="4" d="M43.152 73.932h26.676000000000002a12.636000000000001 12.636000000000001 0 0 0 0-25.272000000000002h-26.676000000000002m10.530000000000001-10.530000000000001l-10.530000000000001 10.530000000000001 10.530000000000001 10.530000000000001"/></g></svg></div></div>
+<div class="bande"><div class="outil">
+  <form id="r-f"><h2>Rouvrir mon accès</h2><p>Votre référence de paiement est dans l’e-mail de reçu. Elle commence par <b>cs_</b>.</p><div class="champ"><label for="r-ref">Référence de paiement</label><input id="r-ref" autocomplete="off" spellcheck="false" maxlength="210" placeholder="cs_live_…" aria-describedby="r-err"><p class="err" id="r-err" role="alert"></p></div><button class="k-btn" type="submit">Vérifier ma référence</button><div id="r-ok" role="status"></div></form>
+  <div><h2>Rouvrir mes réponses</h2><p>Si vous avez enregistré un fichier de sauvegarde, ouvrez-le ici. Son nom se termine par « sauvegarde.json ».</p><div class="champ"><label for="r-sauv">Fichier de sauvegarde</label><input type="file" id="r-sauv" accept=".json,application/json"><p class="err" id="r-serr" role="alert"></p></div><div id="r-sok" role="status"></div><h3>Vous n’avez pas de sauvegarde ?</h3><p>Nous ne pouvons pas retrouver vos réponses, car nous ne les recevons jamais. Votre accès reste valable : il suffit de remplir à nouveau le questionnaire.</p></div>
+</div></div>
+</main>
+<footer class="bas"><div class="bord" aria-hidden="true"></div><div class="dedans"><div><a class="marque" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#2c0a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" rx="14" fill="#2c0a33" stroke="none"/><path fill="#fff" stroke="none" d="M11 15h42v35H11z"/><path d="M11 26h42" stroke-width="2.500"/><path d="M28 15h8v11h-8z" fill="#d9cbf7" stroke-width="2"/><path class="fleche" d="M25 43h11a5 5 0 0 0 0-10H25m5-4.500-5 4.500 5 4.500" stroke="#ff5b47" stroke-width="3.600"/></svg><span>Rétractation<br>Express</span></a><p class="petit">Service privé d’aide à la rédaction pour les boutiques en ligne. Nous ne sommes ni un cabinet d’avocats, ni un service de l’État.</p></div>
+<nav aria-label="Le service"><h2>Le service</h2><ul><li><a href="creer.html">Créer mon bouton</a></li><li><a href="exemple.html">Voir un exemple</a></li><li><a href="index.html#prix">Prix</a></li><li><a href="retrouver.html">Retrouver mon achat</a></li></ul></nav>
+<nav aria-label="Outils et guides"><h2>Gratuit</h2><ul><li><a href="test.html">Tester mon site</a></li><li><a href="delai.html">Calculer un délai</a></li><li><a href="formulaire.html">Formulaire type</a></li><li><a href="guides.html">Tous les guides</a></li></ul></nav>
+<nav aria-label="Informations"><h2>Informations</h2><ul><li><a href="aide.html">Aide et questions</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></nav></div>
+<p class="mentions">Vos réponses restent dans votre navigateur. Aucun compte, aucun cookie publicitaire. Textes vérifiés en décembre 2026.</p></footer>
+<script src="config.js"></script>
+<script src="kit/pdf.js"></script>
+<script src="kit/kit.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/retrouver.js"></script>
+</body>
+</html>

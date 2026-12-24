@@ -1,0 +1,22 @@
+/* delai.js — calculateur complet */
+(function () {
+  'use strict';
+  const { $, h } = K, f = $('#dl-f'), J = DELAI, res = $('#dl-res'), lib = { bien: ['Date de réception du colis', 'Le jour de la réception ne compte pas.'], lots: ['Date de réception du dernier colis', 'Quand une commande arrive en plusieurs fois, seule la dernière livraison compte.'], abo: ['Date de réception du premier colis', 'Pour des livraisons régulières, le délai part du premier colis.'], service: ['Date de la commande', 'Pour un service ou un contenu numérique, le délai part de la commande.'] };
+  $('#dl-d').value = K.today(); let evts = []; const valide = s => /^20\d\d-\d\d-\d\d$/.test(s);
+  function calcul() {
+    const type = f.type.value, n = Math.round(+f.n.value), info = f.info.value === 'oui', d = f.d.value, r = f.r.value; $('#dl-dl').textContent = lib[type][0]; $('#dl-da').textContent = lib[type][1];
+    const err = !(n >= 14 && n <= 365) ? 'Le délai légal est de 14 jours au moins. Entrez un nombre entre 14 et 365.' : ''; $('#dl-ne').textContent = err; f.n.toggleAttribute('aria-invalid', !!err); evts = [];
+    if (err || !valide(d)) { res.replaceChildren(h('p.dl-prin', 'Le résultat s’affichera ici dès que la date et le délai seront remplis.')); $('#dl-ics').disabled = true; return; } $('#dl-ics').disabled = false;
+    const x = J.fin(d, n), fin = info ? x.fin : J.prolonge(x.fin), l = [], bien = type !== 'service';
+    l.push([d, lib[type][0], 'Point de départ, non compté'], [J.ajoute(d, 1), 'Premier jour du délai', '']); if (!info) l.push([x.fin, 'Fin du délai normal', 'Le client garde son droit après cette date, faute d’information']); l.push([fin, 'Dernier jour pour se rétracter', x.raisons.length && info ? `Report : le ${n}e jour tombe un jour non ouvrable (${x.raisons.join(', ')})` : '', 1]);
+    evts.push([fin, 'Fin du délai de rétractation']); let bloc = null;
+    if (valide(r)) {
+      const tot = J.ecart(r, fin) >= 0, av = J.ecart(r, d) > 0; if (!tot) bloc = h('div.note', h('p', h('b', 'Rétractation envoyée trop tard. '), `Elle arrive ${J.ecart(fin, r)} jour${J.ecart(fin, r) > 1 ? 's' : ''} après la fin du délai. Vous pouvez l’accepter quand même, mais vous n’y êtes pas obligé. La garantie légale reste due en cas de défaut.`));
+      else { const rb = J.ajoute(r, 14); bloc = h('div.note', h('p', h('b', 'Rétractation dans les temps. '), av ? 'Le client peut renoncer avant même d’avoir reçu son colis.' : 'Vous devez l’accepter, sauf exception annoncée avant l’achat.')); l.push([r, 'Déclaration du client', '']); if (bien) l.push([rb, 'Dernier jour pour renvoyer l’article', '']); l.push([rb, 'Dernier jour pour rembourser', bien ? 'Vous pouvez attendre le colis ou la preuve de son envoi' : '', 1]); evts.push([rb, 'Remboursement à faire au plus tard']); const ret = J.ecart(rb, K.today()); if (ret > 0) bloc.append(h('p', `Cette date est dépassée de ${ret} jour${ret > 1 ? 's' : ''}. ${bien ? 'Sauf si vous attendez encore le colis ou la preuve d’envoi, la' : 'La'} somme due augmente de ${J.majoration(ret)} (article L. 242-4), dans la limite du prix du produit.`)); }
+    }
+    if (l.length > 2) l.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    res.replaceChildren(...[h('p.dl-prin', 'Le client peut se rétracter jusqu’au', h('strong', J.long(fin)), info ? 'inclus.' : 'inclus, car il n’a pas été informé. Informez-le maintenant : il lui restera 14 jours à partir de ce moment.'), bloc, h('ol.dl-frise', l.map(e => h('li', { class: e[3] ? 'fort' : '' }, h('b', J.long(e[0])), e[1], e[2] ? h('span.petit', { style: 'display:block' }, e[2]) : null)))].filter(Boolean));
+  }
+  f.addEventListener('input', calcul); f.addEventListener('submit', e => e.preventDefault()); calcul();
+  $('#dl-ics').addEventListener('click', () => { const z = s => s.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]|\.\d+/g, ''); K.download(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Retractation Express//FR', ...evts.flatMap((e, i) => ['BEGIN:VEVENT', `UID:${now}-${i}@retractation-express`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${z(e[0])}`, `DTEND;VALUE=DATE:${z(J.ajoute(e[0], 1))}`, `SUMMARY:${e[1]}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P2D', `DESCRIPTION:${e[1]}`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar;charset=utf-8' }), 'delai-retractation.ics'); K.toast('Fichier d’agenda enregistré'); });
+})();

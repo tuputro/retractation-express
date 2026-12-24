@@ -9,8 +9,8 @@
   const chome = x => { const w = x.getUTCDay(); return w === 6 ? 'samedi' : w === 0 ? 'dimanche' : J.feries(x.getUTCFullYear())[iso(x)] || ''; };
   /* fin du délai : le jour de départ ne compte pas ; report au premier jour ouvrable si samedi, dimanche ou férié */
   J.fin = (depart, n = 14) => { let x = plus(d(depart), n); const theorique = iso(x), raisons = []; let r; while ((r = chome(x))) { raisons.push(r); x = plus(x, 1); } return { theorique, fin: iso(x), raisons }; };
-  /* sans information du client : douze mois de plus à partir de la fin du délai initial */
-  J.prolonge = fin => { const x = d(fin), j = x.getUTCDate(); x.setUTCFullYear(x.getUTCFullYear() + 1); if (x.getUTCDate() !== j) x.setUTCDate(0); return iso(x); };
+  /* sans information du client : douze mois de plus à partir de la fin du délai initial, avec le même report */
+  J.prolonge = fin => { let x = d(fin); const j = x.getUTCDate(); x.setUTCFullYear(x.getUTCFullYear() + 1); if (x.getUTCDate() !== j) x.setUTCDate(0); while (chome(x)) x = plus(x, 1); return iso(x); };
   J.ajoute = (s, n) => iso(plus(d(s), n)); J.ecart = (a, b) => Math.round((d(b) - d(a)) / jour);
   J.long = s => d(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/\b1 (?=[a-zéû])/, '1er ');
   /* majoration de l'article L. 242-4 selon les jours de retard */

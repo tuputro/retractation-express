@@ -29,7 +29,7 @@
 .rtx .rtx-err{margin:4px 0 0;color:#b3261e;font-weight:600;font-size:.9375em}
 .rtx .rtx-err:empty{display:none}
 .rtx .rtx-choix label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:400;cursor:pointer}
-.rtx .rtx-choix input{width:20px;height:20px;margin:0;accent-color:#222}
+.rtx .rtx-choix input{width:24px;height:24px;margin:0;accent-color:#222}
 .rtx-bouton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border:0;border-radius:var(--rtx-r,12px);background:var(--rtx-c,#ff5b47);color:var(--rtx-t,#2c0a33);font:inherit;font-weight:700;font-size:1.0625em;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer}
 .rtx-bouton:hover{text-decoration:underline}
 .rtx-bouton[disabled]{opacity:.65;cursor:progress}

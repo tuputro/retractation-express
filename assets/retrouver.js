@@ -1,0 +1,9 @@
+/* retrouver.js — accès par référence de paiement et ouverture d'une sauvegarde */
+(function () {
+  'use strict';
+  const { $, h } = K, st = K.store('retractation-express', DATA.vide), ref = $('#r-ref'), err = $('#r-err'), suite = (t, b) => h('div.note', h('p', t), h('p', h('a.k-btn', { href: 'creer.html' }, b)));
+  $('#r-f').addEventListener('submit', async e => { e.preventDefault(); const v = ref.value.trim(), b = $('button', e.currentTarget); err.textContent = ''; $('#r-ok').replaceChildren(); ref.removeAttribute('aria-invalid');
+    if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(v)) { err.textContent = v ? 'Cette référence n’est pas complète. Elle commence par cs_ et compte plus de dix caractères.' : 'Collez votre référence de paiement.'; ref.setAttribute('aria-invalid', 'true'); return ref.focus(); }
+    b.classList.add('charge'); try { const j = await K.verify(v); $('#r-ok').replaceChildren(suite(`Votre accès est rouvert jusqu’au ${K.date(new Date(j.expire))}.`, 'Aller à mes fichiers')); } catch (x) { err.textContent = window.CONFIG.lancement ? (x instanceof SyntaxError || x instanceof TypeError ? 'La vérification est impossible pour le moment. Réessayez dans un instant.' : x.message) : 'Le paiement n’est pas encore ouvert : il n’y a pas d’achat à retrouver pour l’instant.'; } finally { b.classList.remove('charge'); } });
+  $('#r-sauv').addEventListener('change', async e => { const f = e.target.files[0], er = $('#r-serr'); er.textContent = ''; $('#r-sok').replaceChildren(); if (!f) return; try { await st.importFile(f); await new Promise(r => setTimeout(r, 260)); $('#r-sok').replaceChildren(suite('Vos réponses sont de retour sur cet appareil.', 'Reprendre mon dossier')); } catch (x) { er.textContent = x instanceof SyntaxError ? 'Ce fichier n’est pas une sauvegarde lisible. Choisissez le fichier qui se termine par « sauvegarde.json ».' : x.message; } });
+})();
